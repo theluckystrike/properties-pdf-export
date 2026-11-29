@@ -1,6 +1,7 @@
-import { PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
-import { PRO_FOLDERS, PRO_UI, isPro, proNotice } from './pro';
+import { PluginSettingTab, type App, type Setting, type SettingDefinitionItem } from 'obsidian';
+import { sponsorUrl } from './license/index';
+import { proNoticeKind, renderProValueCard, sponsorsSettingItems } from './license/github-obsidian';
+import { PRO_FOLDERS, PRO_UI, SPONSORS, isPro, proNotice } from './pro';
 import type PropertiesPdfExportPlugin from './main';
 import { helloSettingItems } from './hello/settings';
 
@@ -21,7 +22,11 @@ export class PropertiesPdfExportSettingTab extends PluginSettingTab {
 			{ name: 'Skip empty values', control: { type: 'toggle', key: 'skipEmpty', defaultValue: true } },
 			{ name: 'Folder layouts', desc: 'Pro: one rule per line, such as Projects = compact. The deepest folder wins. Free uses the header layout above.', control: { type: 'textarea', key: 'folderLayouts', defaultValue: '' } },
 			{ name: 'Pro offer', visible: () => !isPro(), render: setting => {
-				setting.descEl.createEl('a', { text: 'Pro is $15 one time or $5 a month.', href: 'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=properties-pdf-export' });
+				setting.descEl.createEl('a', { text: 'Pro is $15 one time or $5 a month.', href: sponsorUrl({ ...SPONSORS, source: 'properties-pdf-export' }) });
+			} },
+			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => {
+				setting.settingEl.empty();
+				renderProValueCard(setting.settingEl, { pluginId: 'properties-pdf-export', surface: 'settings', detail: PRO_UI.proSummary });
 			} },
 			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 		];
