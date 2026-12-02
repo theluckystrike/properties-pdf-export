@@ -89,17 +89,16 @@ After a setting changes, reading previews refresh. An export dialog that is alre
 
 No. The plugin reads the frontmatter supplied by Obsidian's rendering context and creates display elements. It does not write a header into the note or modify property values. Undo is unnecessary because no source edit occurs.
 
-### Can I include private properties safely?
+## NoteMods Pro
 
-Review the hide list before sharing. Obsidian's internal position metadata is always excluded. A hidden name affects the printed header, not your source note or other plugins. Inspect the saved PDF whenever the document contains sensitive information.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### Will property links be clickable?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-Property values are printed as plain text. Wiki links do not become clickable. Use the body of the note for content that needs rich rendering.
-
-### What about themes and other exporters?
-
-The header uses theme colors and a small set of print styles. Themes and CSS snippets can affect the final document. This version targets the built-in PDF export of a complete Markdown note. Exporters that bypass Obsidian's Markdown post processors may omit the header.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
