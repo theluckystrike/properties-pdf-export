@@ -25,13 +25,14 @@ export function normalizeSettings(value: unknown): HeaderOptions {
 	};
 }
 export function names(text: string): string[] {
-	return [...new Set(text.split(/[\n,]/).map(x => x.trim()).filter(Boolean))];
+	if (typeof text !== 'string') return [];
+	return [...new Set(text.split(/[\r\n,]/).map(x => x.trim()).filter(Boolean))];
 }
 export function formatValue(value: unknown, seen = new Set<object>(), depth = 0): string {
 	if (value === null || value === undefined) return '';
-	if (typeof value === 'string') return value.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_all: string, target: string, alias: string | undefined) => alias ?? target);
+	if (typeof value === 'string') return value.replace(/\r\n?/g, '\n').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_all: string, target: string, alias: string | undefined) => alias ?? target);
 	if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-	if (typeof value === 'number') return String(value);
+	if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
 	if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : value.toISOString().slice(0, 10);
 	if (typeof value !== 'object') return '';
 	if (seen.has(value) || depth >= 10) return '[nested value]';
@@ -60,14 +61,16 @@ export function propertyRows(frontmatter: unknown, options: HeaderOptions = DEFA
 }
 /** Folder rules use exact path segments. The most specific matching folder wins. */
 export function layoutFor(path: string, options: HeaderOptions, pro: boolean): Layout {
-	if (!pro) return options.layout;
-	const rules = options.folderLayouts.split('\n').flatMap<{ folder: string; layout: Layout }>(line => {
+	if (!pro || typeof path !== 'string') return options.layout;
+	const normalizedPath = path.trim().replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/{2,}/g, '/');
+	if (!normalizedPath) return options.layout;
+	const rules = options.folderLayouts.split(/\r?\n/).flatMap<{ folder: string; layout: Layout }>(line => {
 		const split = line.lastIndexOf('=');
 		if (split < 0) return [];
 		const folder = line.slice(0, split).trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/');
-		const layout = line.slice(split + 1).trim();
+		const layout = line.slice(split + 1).trim().toLowerCase();
 		return folder && (layout === 'table' || layout === 'compact') ? [{ folder, layout }] : [];
-	}).filter(r => path.startsWith(`${r.folder}/`)).sort((a, b) => b.folder.length - a.folder.length);
+	}).filter(r => normalizedPath.startsWith(`${r.folder}/`)).sort((a, b) => b.folder.length - a.folder.length);
 	return rules[0]?.layout ?? options.layout;
 }
 

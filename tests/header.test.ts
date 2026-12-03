@@ -35,4 +35,12 @@ describe('edge cases', () => {
 	it('keeps multiline unicode', () => expect(formatValue('日本語\nTiếng Việt')).toBe('日本語\nTiếng Việt'));
 	it('never interprets html', () => { const h = renderHeader(document.body,[{key:'<b>Key</b>',value:'<img src=x onerror=alert(1)>'}],'table',false); expect(h.querySelector('img')).toBeNull(); expect(h.querySelector('dt')?.textContent).toBe('<b>Key</b>'); });
 	it('renders compact accessible header', () => { const h = renderHeader(document.body,[{key:'a',value:'A'}],'compact',true); expect(h.classList.contains('ppe-compact')).toBe(true); expect(h.classList.contains('ppe-preview')).toBe(true); expect(h.getAttribute('aria-label')).toBe('Note properties'); });
+	it('handles NaN, Infinity, CRLF strings, Windows paths and case-insensitive folder layouts', () => {
+		expect(formatValue(Number.NaN)).toBe('');
+		expect(formatValue(Number.POSITIVE_INFINITY)).toBe('');
+		expect(formatValue('Line 1\r\nLine 2')).toBe('Line 1\nLine 2');
+		expect(names('a\r\nb, c')).toEqual(['a', 'b', 'c']);
+		expect(layoutFor('\\Work\\Team\\a.md', { ...DEFAULT_SETTINGS, folderLayouts: 'Work/Team = COMPACT\r\n' }, true)).toBe('compact');
+		expect(layoutFor('/Work/a.md', { ...DEFAULT_SETTINGS, folderLayouts: 'Work = Compact' }, true)).toBe('compact');
+	});
 });

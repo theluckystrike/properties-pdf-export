@@ -35,6 +35,7 @@ export default class PropertiesPdfExportPlugin extends Plugin {
 		// Reading sections are detached while core invokes post processors. Let core
 		// attach them before selecting the first content section. Core awaits this promise.
 		await Promise.resolve();
+		if (this.stopped || !el || !ctx) return;
 		// Core PDF rendering processes the whole document and supplies no section info.
 		// Own the print root directly so a hidden frontmatter wrapper cannot hide the header.
 		const printRoot = el.closest<HTMLElement>('.print .markdown-preview-view');

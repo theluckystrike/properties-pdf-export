@@ -22,7 +22,7 @@ export class PropertiesPdfExportSettingTab extends PluginSettingTab {
 			{ name: 'Skip empty values', control: { type: 'toggle', key: 'skipEmpty', defaultValue: true } },
 			{ name: 'Folder layouts', desc: 'Pro: one rule per line, such as Projects = compact. The deepest folder wins. Free uses the header layout above.', control: { type: 'textarea', key: 'folderLayouts', defaultValue: '' } },
 			{ name: 'Pro offer', visible: () => !isPro(), render: setting => {
-				setting.descEl.createEl('a', { text: 'Pro is $15 one time or $5 a month.', href: sponsorUrl({ ...SPONSORS, source: 'properties-pdf-export' }) });
+				setting.descEl.createEl('a', { text: 'Pro is $29 one time or $9 a month.', href: sponsorUrl({ ...SPONSORS, source: 'properties-pdf-export' }) });
 			} },
 			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => {
 				setting.settingEl.empty();

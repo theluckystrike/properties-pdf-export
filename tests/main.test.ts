@@ -18,6 +18,7 @@ describe('render lifecycle', () => {
 	it('handles unknown section', async()=>{const {plugin,el,ctx}=setup();ctx.getSectionInfo=()=>null as never;await plugin.process(el,ctx);expect(el.querySelector('.ppe-header')).toBeNull();});
 	it('removes an existing disabled header', async()=>{const {plugin,el,ctx}=setup();await plugin.process(el,ctx);plugin.settings.enabled=false;await plugin.process(el,ctx);expect(el.querySelector('.ppe-header')).toBeNull();});
 	it('uses source context values', async()=>{const {plugin,el,ctx}=setup();ctx.sourcePath='Other/a.md';ctx.frontmatter.author='Grace';await plugin.process(el,ctx);expect(el.querySelector('dd')?.textContent).toBe('Grace');});
+	it('skips rendering after plugin unload', async()=>{const {plugin,el,ctx}=setup();plugin.onunload();await plugin.process(el,ctx);expect(el.querySelector('.ppe-header')).toBeNull();});
 });
 
 describe('print ownership', () => {
