@@ -26,7 +26,16 @@ export class PropertiesPdfExportSettingTab extends PluginSettingTab {
 			} },
 			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => {
 				setting.settingEl.empty();
-				renderProValueCard(setting.settingEl, { pluginId: 'properties-pdf-export', surface: 'settings', detail: PRO_UI.proSummary });
+				renderProValueCard(setting.settingEl, {
+					pluginId: 'properties-pdf-export',
+					surface: 'settings',
+					detail: PRO_UI.proSummary,
+					proFeatures: [
+						'Per-folder PDF header layout rules (switch between table and compact per folder)',
+						'Deepest-folder override matching on exact path segments (e.g. Reports/Clients = table)',
+						'Works alongside your global hidden properties, property order and empty-value settings',
+					],
+				});
 			} },
 			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 		];
