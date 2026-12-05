@@ -53,4 +53,17 @@ describe('edge cases', () => {
 		expect(title?.getAttribute('role')).toBe('heading');
 		expect(title?.getAttribute('aria-level')).toBe('2');
 	});
+	it('handles empty-alias wiki links, non-string folderLayouts, region ARIA metadata, and empty dd labels', () => {
+		expect(formatValue('[[Project Plan|]]')).toBe('Project Plan');
+		expect(formatValue('[[Project Plan|   ]]')).toBe('Project Plan');
+		expect(layoutFor('Work/a.md', { ...DEFAULT_SETTINGS, folderLayouts: null as unknown as string }, true)).toBe('table');
+		const h = renderHeader(document.body, [{ key: 'owner', value: 'Ada' }, { key: 'notes', value: '' }], 'table', true);
+		expect(h.getAttribute('role')).toBe('region');
+		expect(h.getAttribute('data-preview')).toBe('true');
+		expect(h.querySelector('dl')?.getAttribute('aria-label')).toBe('Property list');
+		const dds = h.querySelectorAll('dd');
+		expect(dds[0]?.hasAttribute('data-empty')).toBe(false);
+		expect(dds[1]?.getAttribute('data-empty')).toBe('true');
+		expect(dds[1]?.getAttribute('aria-label')).toBe('Empty');
+	});
 });

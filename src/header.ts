@@ -30,7 +30,7 @@ export function names(text: string): string[] {
 }
 export function formatValue(value: unknown, seen = new Set<object>(), depth = 0): string {
 	if (value === null || value === undefined) return '';
-	if (typeof value === 'string') return value.replace(/\r\n?/g, '\n').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_all: string, target: string, alias: string | undefined) => alias ?? target);
+	if (typeof value === 'string') return value.replace(/\r\n?/g, '\n').replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_all: string, target: string, alias: string | undefined) => (alias && alias.trim() ? alias : target));
 	if (typeof value === 'boolean') return value ? 'Yes' : 'No';
 	if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
 	if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : value.toISOString().slice(0, 10);
@@ -66,7 +66,7 @@ export function propertyRows(frontmatter: unknown, options: HeaderOptions = DEFA
 }
 /** Folder rules use exact path segments. The most specific matching folder wins. */
 export function layoutFor(path: string, options: HeaderOptions, pro: boolean): Layout {
-	if (!pro || typeof path !== 'string') return options.layout;
+	if (!pro || typeof path !== 'string' || typeof options.folderLayouts !== 'string') return options.layout;
 	const normalizedPath = path.trim().replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/{2,}/g, '/');
 	if (!normalizedPath) return options.layout;
 	const rules = options.folderLayouts.split(/\r?\n/).flatMap<{ folder: string; layout: Layout }>(line => {

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { App } from 'obsidian-test-mocks/obsidian';
+import { describe, expect, it, vi } from 'vitest';
+import { App, MarkdownView, Notice } from 'obsidian-test-mocks/obsidian';
 import PropertiesPdfExportPlugin from '../src/main';
 import { DEFAULT_SETTINGS } from '../src/header';
 import manifest from '../manifest.json';
@@ -19,6 +19,52 @@ describe('render lifecycle', () => {
 	it('removes an existing disabled header', async()=>{const {plugin,el,ctx}=setup();await plugin.process(el,ctx);plugin.settings.enabled=false;await plugin.process(el,ctx);expect(el.querySelector('.ppe-header')).toBeNull();});
 	it('uses source context values', async()=>{const {plugin,el,ctx}=setup();ctx.sourcePath='Other/a.md';ctx.frontmatter.author='Grace';await plugin.process(el,ctx);expect(el.querySelector('dd')?.textContent).toBe('Grace');});
 	it('skips rendering after plugin unload', async()=>{const {plugin,el,ctx}=setup();plugin.onunload();await plugin.process(el,ctx);expect(el.querySelector('.ppe-header')).toBeNull();});
+	it('handles missing getSectionInfo without throwing', async () => {
+		const { plugin, el, ctx } = setup();
+		const print = document.createElement('div');
+		print.className = 'print';
+		const root = document.createElement('div');
+		root.className = 'markdown-preview-view';
+		print.append(root);
+		root.append(el);
+		const partialCtx = { ...ctx, getSectionInfo: undefined as never };
+		await plugin.process(el, partialCtx);
+		expect(root.querySelectorAll('.ppe-header')).toHaveLength(1);
+	});
+	it('removes rendered headers from open MarkdownViews on unload', () => {
+		const { plugin } = setup();
+		const containerEl = document.createElement('div');
+		const header = document.createElement('section');
+		header.className = 'ppe-header';
+		containerEl.append(header);
+		const view = Object.create(MarkdownView.prototype) as MarkdownView;
+		Object.defineProperty(view, 'containerEl', { value: containerEl });
+		Object.defineProperty(view, 'previewMode', { value: { rerender: vi.fn() } });
+		vi.spyOn(plugin.app.workspace, 'iterateAllLeaves').mockImplementation((cb) => {
+			cb({ view } as never);
+		});
+		plugin.onunload();
+		expect(containerEl.querySelector('.ppe-header')).toBeNull();
+	});
+	it('warns when toggling preview on while PDF headers are disabled', async () => {
+		const { plugin } = setup();
+		const notices: string[] = [];
+		const spy = vi.spyOn(Notice.prototype as unknown as { constructor__(): void }, 'constructor__').mockImplementation(function (this: Notice) {
+			notices.push(this.messageEl.textContent ?? '');
+		});
+		let commandCallback: (() => Promise<void>) | undefined;
+		vi.spyOn(plugin, 'addCommand').mockImplementation((cmd) => {
+			commandCallback = cmd.callback as () => Promise<void>;
+			return cmd;
+		});
+		await plugin.onload();
+		plugin.settings.enabled = false;
+		plugin.settings.preview = false;
+		await commandCallback?.();
+		spy.mockRestore();
+		expect(notices.some(n => n.includes('Include properties in PDF'))).toBe(true);
+		plugin.onunload();
+	});
 });
 
 describe('print ownership', () => {

@@ -29,7 +29,11 @@ export default class PropertiesPdfExportPlugin extends Plugin {
 			callback: async () => {
 				this.settings.preview = !this.settings.preview;
 				await this.saveSettings();
-				new Notice(this.settings.preview ? 'Printable header preview enabled.' : 'Printable header preview disabled.');
+				if (this.settings.preview && !this.settings.enabled) {
+					new Notice('Printable header preview enabled. Turn on "Include properties in PDF" in settings to display headers.');
+				} else {
+					new Notice(this.settings.preview ? 'Printable header preview enabled.' : 'Printable header preview disabled.');
+				}
 			},
 		});
 		this.app.workspace.onLayoutReady(() => { if (!this.stopped) { void this.pro?.refresh(); this.refresh(); } });
@@ -43,7 +47,7 @@ export default class PropertiesPdfExportPlugin extends Plugin {
 		// Core PDF rendering processes the whole document and supplies no section info.
 		// Own the print root directly so a hidden frontmatter wrapper cannot hide the header.
 		const printRoot = el.closest<HTMLElement>('.print .markdown-preview-view');
-		const section = ctx.getSectionInfo(el);
+		const section = typeof ctx.getSectionInfo === 'function' ? ctx.getSectionInfo(el) : null;
 		let owner: HTMLElement = el;
 		if (printRoot) {
 			owner = printRoot;
@@ -64,10 +68,20 @@ export default class PropertiesPdfExportPlugin extends Plugin {
 
 	refresh(): void {
 		this.app.workspace.iterateAllLeaves(leaf => {
-			if (leaf.view instanceof MarkdownView) leaf.view.previewMode.rerender(true);
+			if (leaf.view instanceof MarkdownView) leaf.view.previewMode?.rerender?.(true);
 		});
 	}
 	async loadSettings(): Promise<void> { this.settings = normalizeSettings(await this.loadData()); }
 	async saveSettings(): Promise<void> { this.settings = normalizeSettings(this.settings); await this.saveData(this.settings); this.scheduleRefresh(); }
-	onunload(): void { this.stopped = true; this.scheduleRefresh.cancel(); bindPro(null); this.refresh(); }
+	onunload(): void {
+		this.stopped = true;
+		this.scheduleRefresh.cancel();
+		bindPro(null);
+		this.app.workspace.iterateAllLeaves(leaf => {
+			if (leaf.view instanceof MarkdownView) {
+				leaf.view.containerEl?.querySelectorAll('.ppe-header').forEach(header => header.remove());
+			}
+		});
+		this.refresh();
+	}
 }
