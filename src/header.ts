@@ -38,7 +38,12 @@ export function formatValue(value: unknown, seen = new Set<object>(), depth = 0)
 	if (seen.has(value) || depth >= 10) return '[nested value]';
 	const next = new Set(seen).add(value);
 	if (Array.isArray(value)) return value.map(v => formatValue(v, next, depth + 1)).filter(Boolean).join(', ');
-	return Object.entries(value).map(([k, v]) => `${k}: ${formatValue(v, next, depth + 1)}`).join('; ');
+	return Object.entries(value)
+		.flatMap(([k, v]) => {
+			const formatted = formatValue(v, next, depth + 1);
+			return formatted ? [`${k}: ${formatted}`] : [];
+		})
+		.join('; ');
 }
 function isPositionMetadata(value: unknown): boolean {
 	if (!value || typeof value !== 'object') return false;

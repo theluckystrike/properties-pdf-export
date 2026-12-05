@@ -1,9 +1,11 @@
 {
 	"id": "properties-pdf-export",
 	"name": "Properties in PDF Export",
-	"version": "1.2.9",
+	"version": "1.2.13",
 	"changes": [
-		"The Pro notice of Properties in PDF Export now says that one payment turns on Pro in every NoteMods plugin."
+		"Toggling printable header preview from the command palette now shows a confirmation notice.",
+		"Empty fields inside nested object properties are omitted instead of printing dangling labels.",
+		"Added heading semantics and layout data attributes to the rendered properties header."
 	],
 	"tip": "In reading view, run \"Toggle printable header preview\" to check the header before you export to PDF.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Properties in PDF Export is one of over 100 small plugins that I make. Thank you for using it for the documents you share.",

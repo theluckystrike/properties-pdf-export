@@ -1,4 +1,4 @@
-import { debounce, MarkdownView, Plugin, type MarkdownPostProcessorContext } from 'obsidian';
+import { debounce, MarkdownView, Notice, Plugin, type MarkdownPostProcessorContext } from 'obsidian';
 import type { SponsorsManager } from './license/index';
 import { createGitHubSponsors } from './license/github-obsidian';
 import { SPONSORS, bindPro, isPro } from './pro';
@@ -26,7 +26,11 @@ export default class PropertiesPdfExportPlugin extends Plugin {
 		this.registerMarkdownPostProcessor((el, ctx) => this.process(el, ctx), 100);
 		this.addCommand({
 			id: 'toggle-header-preview', name: 'Toggle printable header preview',
-			callback: async () => { this.settings.preview = !this.settings.preview; await this.saveSettings(); },
+			callback: async () => {
+				this.settings.preview = !this.settings.preview;
+				await this.saveSettings();
+				new Notice(this.settings.preview ? 'Printable header preview enabled.' : 'Printable header preview disabled.');
+			},
 		});
 		this.app.workspace.onLayoutReady(() => { if (!this.stopped) { void this.pro?.refresh(); this.refresh(); } });
 	}

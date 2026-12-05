@@ -43,4 +43,14 @@ describe('edge cases', () => {
 		expect(layoutFor('\\Work\\Team\\a.md', { ...DEFAULT_SETTINGS, folderLayouts: 'Work/Team = COMPACT\r\n' }, true)).toBe('compact');
 		expect(layoutFor('/Work/a.md', { ...DEFAULT_SETTINGS, folderLayouts: 'Work = Compact' }, true)).toBe('compact');
 	});
+	it('omits empty nested object entries and exposes accessible heading metadata', () => {
+		expect(formatValue({ owner: 'Ada', notes: null, blank: '' })).toBe('owner: Ada');
+		expect(formatValue({ empty: null })).toBe('');
+		const h = renderHeader(document.body, [{ key: 'author', value: 'Ada' }, { key: 'status', value: 'Final' }], 'table', false);
+		expect(h.getAttribute('data-layout')).toBe('table');
+		expect(h.getAttribute('data-row-count')).toBe('2');
+		const title = h.querySelector('.ppe-title');
+		expect(title?.getAttribute('role')).toBe('heading');
+		expect(title?.getAttribute('aria-level')).toBe('2');
+	});
 });
