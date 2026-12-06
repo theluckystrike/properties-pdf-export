@@ -119,11 +119,11 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 When reporting a formatting problem, include your Obsidian version, theme, selected layout and a small example with private values removed. Describe whether it happens in the reading preview, saved PDF or both. The plugin uses the MIT license.
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Properties Pdf Export.
-2. Open the Properties Pdf Export settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Open a note with frontmatter properties, switch to Reading view, and run "Toggle printable header preview" from the command palette.
+2. Pick Table or Compact layout in settings, then trim any internal fields with the hide list.
+3. Run Export to PDF from the note menu. Your formatted properties header prints at the top of the PDF.
 
 ## Free and Pro comparison
 
@@ -138,3 +138,7 @@ When reporting a formatting problem, include your Obsidian version, theme, selec
 - [Try Pro monthly ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+Need a custom plugin or workflow adjustment for your team? [NoteMods Custom](https://notemods.com/custom/) offers a $199 tweak, a $999 sprint, or a $9,999 same-day dedicated build. For Pro options across all NoteMods plugins, check out [NoteMods Pro](https://notemods.com/pro/) at $9/mo monthly or $29 lifetime.
