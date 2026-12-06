@@ -1,11 +1,10 @@
 {
 	"id": "properties-pdf-export",
 	"name": "Properties in PDF Export",
-	"version": "1.2.14",
+	"version": "1.2.15",
 	"changes": [
-		"Added region and property list ARIA labels plus accessible empty value labels when blank properties are shown.",
-		"Unloading the plugin now clears rendered property headers from open views immediately.",
-		"Empty alias wiki links fall back to their target name, and toggling preview while PDF headers are off now warns you."
+		"Added direct $29 lifetime and $9/mo monthly (cancel anytime) GitHub Sponsors options with accessible labels in the settings Pro card.",
+		"Clarified the choice between one-time lifetime Pro and monthly Pro in settings and documentation."
 	],
 	"tip": "In reading view, run \"Toggle printable header preview\" to check the header before you export to PDF.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Properties in PDF Export is one of over 100 small plugins that I make. Thank you for using it for the documents you share.",
