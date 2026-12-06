@@ -1,10 +1,9 @@
 {
 	"id": "properties-pdf-export",
 	"name": "Properties in PDF Export",
-	"version": "1.2.15",
+	"version": "1.3.0",
 	"changes": [
-		"Added direct $29 lifetime and $9/mo monthly (cancel anytime) GitHub Sponsors options with accessible labels in the settings Pro card.",
-		"Clarified the choice between one-time lifetime Pro and monthly Pro in settings and documentation."
+		"Added the Switch header layout command to toggle between Table and Compact layouts from the command palette or a hotkey without opening settings."
 	],
 	"tip": "In reading view, run \"Toggle printable header preview\" to check the header before you export to PDF.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Properties in PDF Export is one of over 100 small plugins that I make. Thank you for using it for the documents you share.",

@@ -2,7 +2,7 @@ import { debounce, MarkdownView, Notice, Plugin, type MarkdownPostProcessorConte
 import type { SponsorsManager } from './license/index';
 import { createGitHubSponsors } from './license/github-obsidian';
 import { SPONSORS, bindPro, isPro } from './pro';
-import { DEFAULT_SETTINGS, normalizeSettings, propertyRows, layoutFor, type HeaderOptions } from './header';
+import { DEFAULT_SETTINGS, normalizeSettings, propertyRows, layoutFor, type HeaderOptions, type Layout } from './header';
 import { renderHeader } from './render';
 import { PropertiesPdfExportSettingTab } from './settings';
 import { setupHello } from './hello/index';
@@ -35,6 +35,11 @@ export default class PropertiesPdfExportPlugin extends Plugin {
 					new Notice(this.settings.preview ? 'Printable header preview enabled.' : 'Printable header preview disabled.');
 				}
 			},
+		});
+		this.addCommand({
+			id: 'switch-header-layout',
+			name: 'Switch header layout',
+			callback: () => this.switchHeaderLayout(),
 		});
 		this.app.workspace.onLayoutReady(() => { if (!this.stopped) { void this.pro?.refresh(); this.refresh(); } });
 	}
@@ -73,6 +78,13 @@ export default class PropertiesPdfExportPlugin extends Plugin {
 	}
 	async loadSettings(): Promise<void> { this.settings = normalizeSettings(await this.loadData()); }
 	async saveSettings(): Promise<void> { this.settings = normalizeSettings(this.settings); await this.saveData(this.settings); this.scheduleRefresh(); }
+	/** Switches the global header layout between table and compact, saves settings and notifies the user. */
+	async switchHeaderLayout(): Promise<Layout> {
+		this.settings.layout = this.settings.layout === 'table' ? 'compact' : 'table';
+		await this.saveSettings();
+		new Notice(this.settings.layout === 'compact' ? 'Header layout set to Compact.' : 'Header layout set to Table.');
+		return this.settings.layout;
+	}
 	onunload(): void {
 		this.stopped = true;
 		this.scheduleRefresh.cancel();

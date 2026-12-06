@@ -54,7 +54,7 @@ describe('render lifecycle', () => {
 		});
 		let commandCallback: (() => Promise<void>) | undefined;
 		vi.spyOn(plugin, 'addCommand').mockImplementation((cmd) => {
-			commandCallback = cmd.callback as () => Promise<void>;
+			if (cmd.id === 'toggle-header-preview') commandCallback = cmd.callback as () => Promise<void>;
 			return cmd;
 		});
 		await plugin.onload();
@@ -63,6 +63,31 @@ describe('render lifecycle', () => {
 		await commandCallback?.();
 		spy.mockRestore();
 		expect(notices.some(n => n.includes('Include properties in PDF'))).toBe(true);
+		plugin.onunload();
+	});
+	it('switches header layout between table and compact via command', async () => {
+		const { plugin } = setup();
+		const notices: string[] = [];
+		const spy = vi.spyOn(Notice.prototype as unknown as { constructor__(): void }, 'constructor__').mockImplementation(function (this: Notice) {
+			notices.push(this.messageEl.textContent ?? '');
+		});
+		const saved = vi.spyOn(plugin, 'saveData');
+		let switchCallback: (() => Promise<unknown>) | undefined;
+		vi.spyOn(plugin, 'addCommand').mockImplementation((cmd) => {
+			if (cmd.id === 'switch-header-layout') switchCallback = cmd.callback as () => Promise<unknown>;
+			return cmd;
+		});
+		await plugin.onload();
+		expect(plugin.settings.layout).toBe('table');
+		await switchCallback?.();
+		expect(plugin.settings.layout).toBe('compact');
+		expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ layout: 'compact' }));
+		await switchCallback?.();
+		expect(plugin.settings.layout).toBe('table');
+		expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ layout: 'table' }));
+		spy.mockRestore();
+		expect(notices).toContain('Header layout set to Compact.');
+		expect(notices).toContain('Header layout set to Table.');
 		plugin.onunload();
 	});
 });

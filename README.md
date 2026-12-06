@@ -41,7 +41,7 @@ Set a preferred order such as `author, date, status`. Those fields appear first.
 
 ### Table and compact layouts
 
-Table gives each property a label column and a value column. Compact puts short label and value pairs beside each other and wraps them when the page gets narrow. Long text and multiline values wrap inside the header. The print styles ask the renderer to keep each row together when space permits.
+Table gives each property a label column and a value column. Compact puts short label and value pairs beside each other and wraps them when the page gets narrow. Run Switch header layout from the command palette or bind it to a hotkey to toggle between Table and Compact without opening settings. Long text and multiline values wrap inside the header. The print styles ask the renderer to keep each row together when space permits.
 
 <img src="https://raw.githubusercontent.com/theluckystrike/properties-pdf-export/HEAD/docs/compact.png" alt="Compact properties header above the report text" width="720">
 
